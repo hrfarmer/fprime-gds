@@ -49,6 +49,16 @@ The Integration Test API is a tool that provides the ability to write integratio
 
 A guide for how to use the GDS is available in the [F Prime documentation](https://fprime.jpl.nasa.gov/latest/docs/user-manual/overview/gds-introduction)
 
+### Modern React Frontend
+
+The GDS web interface has been rewritten using React, TypeScript, and modern web technologies:
+
+- **Technology Stack**: React 19, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui
+- **For end users**: The pre-built frontend is automatically included when you install fprime-gds
+- **For developers**: To modify the frontend, see the [frontend README](frontend/README.md)
+
+The built files are automatically included in the Python package via `setuptools_scm`
+
 ## Classes
 The GDS back end is composed of several different data processing units. For 
 most of the units described below, a base class describes the interface and 
