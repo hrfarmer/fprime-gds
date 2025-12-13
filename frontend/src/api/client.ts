@@ -1,8 +1,10 @@
-import type { Command, Event, Channel, FileTransfer, Dictionary, Stats, LogFile, SessionInfo, ApiError } from '../types';
+import type { Command, Event, Channel, FileTransfer, Stats, LogFile, SessionInfo, ApiError } from '../types';
 
 const API_BASE = '';  // Same origin as the React app will be served from Flask
 
 class ApiClient {
+  private sessionId: string | null = null;
+
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const response = await fetch(`${API_BASE}${endpoint}`, {
       headers: {
@@ -22,52 +24,84 @@ class ApiClient {
     return response.json();
   }
 
-  // Dictionary endpoints
-  async getCommandDictionary(): Promise<Dictionary> {
-    return this.request('/dictionary/commands');
+  // Initialize session
+  async initSession(): Promise<string> {
+    if (this.sessionId) return this.sessionId;
+
+    const data = await this.request<SessionInfo>('/session');
+    this.sessionId = data.session;
+    return this.sessionId;
   }
 
-  async getEventDictionary(): Promise<Dictionary> {
-    return this.request('/dictionary/events');
+  // Ensure we have a session before making requests
+  private async ensureSession(): Promise<string> {
+    if (!this.sessionId) {
+      await this.initSession();
+    }
+    return this.sessionId!;
   }
 
-  async getChannelDictionary(): Promise<Dictionary> {
-    return this.request('/dictionary/channels');
+  // Dictionary endpoints - these return wrapped responses
+  async getCommandDictionary(): Promise<any> {
+    const response = await this.request<{ dictionary: any; project_version: string; framework_version: string; metadata: any }>('/dictionary/commands');
+    return response.dictionary;
   }
 
-  // History endpoints
+  async getEventDictionary(): Promise<any> {
+    const response = await this.request<{ dictionary: any; project_version: string; framework_version: string; metadata: any }>('/dictionary/events');
+    return response.dictionary;
+  }
+
+  async getChannelDictionary(): Promise<any> {
+    const response = await this.request<{ dictionary: any; project_version: string; framework_version: string; metadata: any }>('/dictionary/channels');
+    return response.dictionary;
+  }
+
+  // History endpoints - REQUIRE session parameter
   async getCommands(params?: { start?: number; limit?: number }): Promise<Command[]> {
-    const queryParams = new URLSearchParams();
-    if (params?.start !== undefined) queryParams.append('start', params.start.toString());
+    const session = await this.ensureSession();
+    const queryParams = new URLSearchParams({ session });
+
     if (params?.limit !== undefined) queryParams.append('limit', params.limit.toString());
 
     const query = queryParams.toString();
-    return this.request(`/commands${query ? `?${query}` : ''}`);
+    const response = await this.request<{ history: Command[]; validation: number; errors: any[] }>(`/commands?${query}`);
+    return response.history;
   }
 
   async sendCommand(command: string, args: Record<string, any> = {}): Promise<any> {
+    // Convert args object to array format that Flask expects
+    const argsList = Object.entries(args).map(([_key, value]) => String(value));
+
     return this.request(`/commands/${command}`, {
-      method: 'POST',
-      body: JSON.stringify({ arguments: args }),
+      method: 'PUT',
+      body: JSON.stringify({
+        key: '0xfeedcafe',
+        arguments: argsList
+      }),
     });
   }
 
   async getEvents(params?: { start?: number; limit?: number }): Promise<Event[]> {
-    const queryParams = new URLSearchParams();
-    if (params?.start !== undefined) queryParams.append('start', params.start.toString());
+    const session = await this.ensureSession();
+    const queryParams = new URLSearchParams({ session });
+
     if (params?.limit !== undefined) queryParams.append('limit', params.limit.toString());
 
     const query = queryParams.toString();
-    return this.request(`/events${query ? `?${query}` : ''}`);
+    const response = await this.request<{ history: Event[]; validation: number; errors: any[] }>(`/events?${query}`);
+    return response.history;
   }
 
   async getChannels(params?: { start?: number; limit?: number }): Promise<Channel[]> {
-    const queryParams = new URLSearchParams();
-    if (params?.start !== undefined) queryParams.append('start', params.start.toString());
+    const session = await this.ensureSession();
+    const queryParams = new URLSearchParams({ session });
+
     if (params?.limit !== undefined) queryParams.append('limit', params.limit.toString());
 
     const query = queryParams.toString();
-    return this.request(`/channels${query ? `?${query}` : ''}`);
+    const response = await this.request<{ history: Channel[]; validation: number; errors: any[] }>(`/channels?${query}`);
+    return response.history;
   }
 
   // File transfer endpoints
@@ -103,7 +137,8 @@ class ApiClient {
 
   // Log endpoints
   async getLogList(): Promise<LogFile[]> {
-    return this.request('/logdata');
+    const response = await this.request<{ logs: LogFile[] }>('/logdata');
+    return response.logs || [];
   }
 
   async getLogFile(name: string): Promise<string> {

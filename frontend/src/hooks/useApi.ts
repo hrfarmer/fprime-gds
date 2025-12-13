@@ -4,6 +4,16 @@ import { apiClient } from '../api/client';
 // Polling interval for real-time updates (in milliseconds)
 const POLLING_INTERVAL = 1000;
 
+// Initialize session on app load
+export function useInitSession() {
+  return useQuery({
+    queryKey: ['session'],
+    queryFn: () => apiClient.initSession(),
+    staleTime: Infinity,
+    retry: 3,
+  });
+}
+
 export function useCommandDictionary() {
   return useQuery({
     queryKey: ['commandDictionary'],
@@ -29,10 +39,14 @@ export function useChannelDictionary() {
 }
 
 export function useCommands(params?: { start?: number; limit?: number }) {
+  // Ensure session is initialized before fetching
+  const { data: session } = useInitSession();
+
   return useQuery({
     queryKey: ['commands', params],
     queryFn: () => apiClient.getCommands(params),
     refetchInterval: POLLING_INTERVAL,
+    enabled: !!session, // Only fetch when session is ready
   });
 }
 
@@ -49,18 +63,24 @@ export function useSendCommand() {
 }
 
 export function useEvents(params?: { start?: number; limit?: number }) {
+  const { data: session } = useInitSession();
+
   return useQuery({
     queryKey: ['events', params],
     queryFn: () => apiClient.getEvents(params),
     refetchInterval: POLLING_INTERVAL,
+    enabled: !!session,
   });
 }
 
 export function useChannels(params?: { start?: number; limit?: number }) {
+  const { data: session } = useInitSession();
+
   return useQuery({
     queryKey: ['channels', params],
     queryFn: () => apiClient.getChannels(params),
     refetchInterval: POLLING_INTERVAL,
+    enabled: !!session,
   });
 }
 

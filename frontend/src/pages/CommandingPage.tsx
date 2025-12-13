@@ -13,7 +13,7 @@ export function CommandingPage() {
   const [selectedCommand, setSelectedCommand] = useState<string>('');
   const [commandArgs, setCommandArgs] = useState<Record<string, any>>({});
 
-  const commands = commandDict?.commands ? Object.entries(commandDict.commands) : [];
+  const commands = commandDict ? Object.entries(commandDict) : [];
 
   const handleSendCommand = async () => {
     if (!selectedCommand) return;
@@ -30,7 +30,7 @@ export function CommandingPage() {
     }
   };
 
-  const selectedCommandInfo = commands.find(([name]) => name === selectedCommand)?.[1];
+  const selectedCommandInfo: any = commands.find(([name]) => name === selectedCommand)?.[1];
 
   return (
     <div className="p-6 space-y-6">
