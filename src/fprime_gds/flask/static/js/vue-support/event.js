@@ -13,45 +13,28 @@ import {_datastore,_dictionaries} from "../datastore.js";
 let OPREG = /Opcode (0x[0-9a-fA-F]+)/;
 
 /**
- * Confetti consumer: triggers confetti animation when the first event is received
- * We track the initial event count so we only trigger on truly new events
+ * Confetti consumer: triggers confetti animation when events are received
  */
 let confettiConsumer = {
-    initialEventCount: null,
-    confettiTriggered: false,
-
     send: function(new_items) {
-        // On first call, record how many events already exist
-        if (this.initialEventCount === null) {
-            this.initialEventCount = _datastore.events.length - new_items.length;
-            console.log("[Confetti] Initial event count:", this.initialEventCount);
-        }
+        console.log("[Confetti] Consumer received", new_items.length, "items");
 
-        let currentTotal = _datastore.events.length;
-        console.log("[Confetti] Consumer received", new_items.length, "items. Total events:", currentTotal, "Confetti triggered:", this.confettiTriggered);
-
-        // Only trigger confetti if this is the first NEW event (datastore was empty initially)
-        if (!this.confettiTriggered && this.initialEventCount === 0 && currentTotal > 0) {
-            this.confettiTriggered = true;
-            console.log("[Confetti] Triggering confetti! window.confetti exists:", typeof window.confetti);
-            if (typeof window.confetti === 'function') {
-                console.log("[Confetti] Calling confetti function...");
-                // Fire confetti from left side
-                window.confetti({
-                    particleCount: 50,
-                    spread: 70,
-                    origin: { x: 0.2, y: 0 }
-                });
-                // Fire confetti from right side
-                window.confetti({
-                    particleCount: 50,
-                    spread: 70,
-                    origin: { x: 0.8, y: 0 }
-                });
-                console.log("[Confetti] Confetti function called!");
-            } else {
-                console.error("[Confetti] window.confetti is not a function!");
-            }
+        // Trigger confetti whenever new items arrive
+        if (new_items.length > 0 && typeof window.confetti === 'function') {
+            console.log("[Confetti] Triggering confetti for", new_items.length, "new events!");
+            // Fire confetti from left side
+            window.confetti({
+                particleCount: 50,
+                spread: 70,
+                origin: { x: 0.2, y: 0 }
+            });
+            // Fire confetti from right side
+            window.confetti({
+                particleCount: 50,
+                spread: 70,
+                origin: { x: 0.8, y: 0 }
+            });
+            console.log("[Confetti] Confetti fired!");
         }
     }
 };
