@@ -18,21 +18,29 @@ let firstEventReceived = false;
  */
 let confettiConsumer = {
     send: function(new_items) {
+        console.log("[Confetti] Consumer received items:", new_items.length, "First event received:", firstEventReceived);
         if (!firstEventReceived && new_items.length > 0) {
             firstEventReceived = true;
+            console.log("[Confetti] Triggering confetti! window.confetti exists:", typeof window.confetti);
             if (typeof window.confetti === 'function') {
+                console.log("[Confetti] Calling confetti function...");
                 window.confetti({
                     particleCount: 100,
                     spread: 70,
                     origin: { y: 0.6 }
                 });
+                console.log("[Confetti] Confetti function called!");
+            } else {
+                console.error("[Confetti] window.confetti is not a function!");
             }
         }
     }
 };
 
+console.log("[Confetti] Registering confetti consumer...");
 // Register the confetti consumer to listen for events
 _datastore.registerConsumer("events", confettiConsumer);
+console.log("[Confetti] Confetti consumer registered!");
 
 /**
  * events-list:
