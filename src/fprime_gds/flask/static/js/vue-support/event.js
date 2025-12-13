@@ -11,16 +11,28 @@ import {listExistsAndItemNameNotInList, timeToString} from "./utils.js";
 import {_datastore,_dictionaries} from "../datastore.js";
 
 let OPREG = /Opcode (0x[0-9a-fA-F]+)/;
-let firstEventReceived = false;
 
 /**
  * Confetti consumer: triggers confetti animation when the first event is received
+ * We track the initial event count so we only trigger on truly new events
  */
 let confettiConsumer = {
+    initialEventCount: null,
+    confettiTriggered: false,
+
     send: function(new_items) {
-        console.log("[Confetti] Consumer received items:", new_items.length, "First event received:", firstEventReceived);
-        if (!firstEventReceived && new_items.length > 0) {
-            firstEventReceived = true;
+        // On first call, record how many events already exist
+        if (this.initialEventCount === null) {
+            this.initialEventCount = _datastore.events.length - new_items.length;
+            console.log("[Confetti] Initial event count:", this.initialEventCount);
+        }
+
+        let currentTotal = _datastore.events.length;
+        console.log("[Confetti] Consumer received", new_items.length, "items. Total events:", currentTotal, "Confetti triggered:", this.confettiTriggered);
+
+        // Only trigger confetti if this is the first NEW event (datastore was empty initially)
+        if (!this.confettiTriggered && this.initialEventCount === 0 && currentTotal > 0) {
+            this.confettiTriggered = true;
             console.log("[Confetti] Triggering confetti! window.confetti exists:", typeof window.confetti);
             if (typeof window.confetti === 'function') {
                 console.log("[Confetti] Calling confetti function...");
