@@ -60,7 +60,23 @@ Vue.component("event-list", {
             // NOTE: Events/command lists shared across all component instances
             "events": _datastore.events,
             "commands": _datastore.commands,
+            "firstEventReceived": false
         };
+    },
+    watch: {
+        events: function(newEvents) {
+            // Trigger confetti when the first event is received
+            if (!this.firstEventReceived && newEvents.length > 0) {
+                this.firstEventReceived = true;
+                if (typeof window.confetti === 'function') {
+                    window.confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }
+            }
+        }
     },
     template: "#event-list-template",
     methods: {
