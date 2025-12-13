@@ -26,13 +26,13 @@ let confettiConsumer = {
             window.confetti({
                 particleCount: 500,
                 spread: 70,
-                origin: { x: 0.2, y: 2 }
+                origin: { x: 0.2, y: 1.5 }
             });
             // Fire confetti from right side
             window.confetti({
                 particleCount: 500,
                 spread: 70,
-                origin: { x: 0.8, y: 2 }
+                origin: { x: 0.8, y: 1.5 }
             });
             console.log("[Confetti] Confetti fired!");
         }
