@@ -1,43 +1,31 @@
 // Common types for F' GDS
+// These match the JSON structure returned by Flask's get_dict() methods
 
 export interface Command {
-  id: number;
-  template: {
-    mnemonic: string;
-    opcode: number;
-    description: string;
-    full_name: string;
-  };
-  args: Array<{
-    name: string;
-    value: any;
-  }>;
   time: string;
+  raw_time?: string;
+  name: string;
+  id: number;
+  args?: any[];
 }
 
 export interface Event {
-  id: number;
-  template: {
-    id: number;
-    name: string;
-    severity: string;
-    format_string: string;
-    description: string;
-  };
   time: string;
+  raw_time?: string;
+  name: string;
+  id: number;
+  severity: string;
+  args?: any[];
   display_text: string;
 }
 
 export interface Channel {
-  id: number;
-  template: {
-    id: number;
-    name: string;
-    full_name: string;
-    ch_type: string;
-  };
-  val: any;
   time: string;
+  raw_time?: string;
+  name: string;
+  id: number;
+  display_text?: string;
+  val?: any;
 }
 
 export interface FileTransfer {

@@ -12,8 +12,8 @@ export function EventsPage() {
     if (!filterText) return true;
     const searchLower = filterText.toLowerCase();
     return (
-      event.template.name.toLowerCase().includes(searchLower) ||
-      event.template.severity.toLowerCase().includes(searchLower) ||
+      event.name?.toLowerCase().includes(searchLower) ||
+      event.severity?.toLowerCase().includes(searchLower) ||
       event.display_text?.toLowerCase().includes(searchLower)
     );
   });
@@ -71,18 +71,18 @@ export function EventsPage() {
                   filteredEvents.map((event, idx) => (
                     <TableRow key={idx}>
                       <TableCell className="font-mono text-sm">{event.time}</TableCell>
-                      <TableCell>{event.template.id}</TableCell>
-                      <TableCell className="font-medium">{event.template.name}</TableCell>
+                      <TableCell>{event.id}</TableCell>
+                      <TableCell className="font-medium">{event.name}</TableCell>
                       <TableCell>
                         <span
                           className={`px-2 py-1 rounded text-xs font-medium ${getSeverityColor(
-                            event.template.severity
+                            event.severity
                           )}`}
                         >
-                          {event.template.severity}
+                          {event.severity}
                         </span>
                       </TableCell>
-                      <TableCell>{event.display_text || event.template.description}</TableCell>
+                      <TableCell>{event.display_text}</TableCell>
                     </TableRow>
                   ))
                 ) : (

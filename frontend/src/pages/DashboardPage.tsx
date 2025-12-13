@@ -57,7 +57,7 @@ export function DashboardPage() {
               {recentCommands && recentCommands.length > 0 ? (
                 recentCommands.map((cmd, idx) => (
                   <div key={idx} className="text-sm border-b pb-2 last:border-b-0">
-                    <div className="font-medium">{cmd.template.mnemonic}</div>
+                    <div className="font-medium">{cmd.name}</div>
                     <div className="text-muted-foreground text-xs">{cmd.time}</div>
                   </div>
                 ))
@@ -80,16 +80,16 @@ export function DashboardPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 rounded text-xs ${
-                          evt.template.severity === 'FATAL' || evt.template.severity === 'WARNING_HI'
+                          evt.severity === 'FATAL' || evt.severity === 'WARNING_HI'
                             ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                            : evt.template.severity === 'WARNING_LO'
+                            : evt.severity === 'WARNING_LO'
                             ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
                             : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
                         }`}
                       >
-                        {evt.template.severity}
+                        {evt.severity}
                       </span>
-                      <span className="font-medium">{evt.template.name}</span>
+                      <span className="font-medium">{evt.name}</span>
                     </div>
                     <div className="text-muted-foreground text-xs mt-1">{evt.time}</div>
                   </div>

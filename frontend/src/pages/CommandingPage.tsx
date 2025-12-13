@@ -124,7 +124,7 @@ export function CommandingPage() {
                   commandHistory.map((cmd, idx) => (
                     <TableRow key={idx}>
                       <TableCell className="font-mono text-sm">{cmd.time}</TableCell>
-                      <TableCell className="font-medium">{cmd.template.mnemonic}</TableCell>
+                      <TableCell className="font-medium">{cmd.name}</TableCell>
                       <TableCell className="text-sm">
                         {cmd.args && cmd.args.length > 0
                           ? cmd.args.map((arg) => `${arg.name}=${arg.value}`).join(', ')

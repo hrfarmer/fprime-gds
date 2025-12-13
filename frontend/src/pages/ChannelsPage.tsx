@@ -12,9 +12,8 @@ export function ChannelsPage() {
     if (!filterText) return true;
     const searchLower = filterText.toLowerCase();
     return (
-      channel.template.name.toLowerCase().includes(searchLower) ||
-      channel.template.full_name.toLowerCase().includes(searchLower) ||
-      String(channel.val).toLowerCase().includes(searchLower)
+      channel.name?.toLowerCase().includes(searchLower) ||
+      channel.display_text?.toLowerCase().includes(searchLower)
     );
   });
 
@@ -46,7 +45,6 @@ export function ChannelsPage() {
                   <TableHead>ID</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Value</TableHead>
-                  <TableHead>Type</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -54,21 +52,16 @@ export function ChannelsPage() {
                   filteredChannels.map((channel, idx) => (
                     <TableRow key={idx}>
                       <TableCell className="font-mono text-sm">{channel.time}</TableCell>
-                      <TableCell>{channel.template.id}</TableCell>
-                      <TableCell className="font-medium">{channel.template.name}</TableCell>
+                      <TableCell>{channel.id}</TableCell>
+                      <TableCell className="font-medium">{channel.name}</TableCell>
                       <TableCell className="font-mono">
-                        {typeof channel.val === 'object'
-                          ? JSON.stringify(channel.val)
-                          : String(channel.val)}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {channel.template.ch_type}
+                        {channel.display_text || '-'}
                       </TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground">
+                    <TableCell colSpan={4} className="text-center text-muted-foreground">
                       No channels found
                     </TableCell>
                   </TableRow>

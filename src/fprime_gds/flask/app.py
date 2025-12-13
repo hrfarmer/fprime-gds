@@ -224,6 +224,11 @@ def assets_files(path):
     return flask.send_from_directory("static/assets", path)
 
 
+@app.route("/session")
+def session():
+    return flask.jsonify({"session": uuid.uuid4()}), 200
+
+
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def catch_all(path):
@@ -231,6 +236,14 @@ def catch_all(path):
     Serve the React app for all non-API routes
     This allows React Router to handle client-side routing
     """
+    # Skip catch-all for API endpoints
+    api_prefixes = [
+        'commands', 'events', 'channels', 'dictionary',
+        'upload', 'download', 'sequence', 'stats', 'logdata', 'session'
+    ]
+    if path and any(path.startswith(prefix) for prefix in api_prefixes):
+        flask.abort(404)  # Let Flask-RESTful handle it
+
     # If the path is a file (has an extension), try to serve it directly
     if path and "." in path.split("/")[-1]:
         try:
@@ -240,11 +253,6 @@ def catch_all(path):
 
     # Otherwise, serve the React index.html
     return flask.send_from_directory("static", "index.html")
-
-
-@app.route("/session")
-def session():
-    return flask.jsonify({"session": uuid.uuid4()}), 200
 
 
 @app.after_request
