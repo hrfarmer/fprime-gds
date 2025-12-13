@@ -41,12 +41,20 @@ export function useChannelDictionary() {
 export function useCommands(params?: { start?: number; limit?: number }) {
   // Ensure session is initialized before fetching
   const { data: session } = useInitSession();
+  const queryClient = useQueryClient();
 
   return useQuery({
     queryKey: ['commands', params],
-    queryFn: () => apiClient.getCommands(params),
+    queryFn: async () => {
+      const newCommands = await apiClient.getCommands(params);
+      // Get existing commands from cache
+      const existingCommands = queryClient.getQueryData<any[]>(['commands', params]) || [];
+      // Prepend new commands to existing ones (newest first)
+      return [...newCommands, ...existingCommands];
+    },
     refetchInterval: POLLING_INTERVAL,
     enabled: !!session, // Only fetch when session is ready
+    initialData: [],
   });
 }
 
@@ -64,23 +72,39 @@ export function useSendCommand() {
 
 export function useEvents(params?: { start?: number; limit?: number }) {
   const { data: session } = useInitSession();
+  const queryClient = useQueryClient();
 
   return useQuery({
     queryKey: ['events', params],
-    queryFn: () => apiClient.getEvents(params),
+    queryFn: async () => {
+      const newEvents = await apiClient.getEvents(params);
+      // Get existing events from cache
+      const existingEvents = queryClient.getQueryData<any[]>(['events', params]) || [];
+      // Prepend new events to existing ones (newest first)
+      return [...newEvents, ...existingEvents];
+    },
     refetchInterval: POLLING_INTERVAL,
     enabled: !!session,
+    initialData: [],
   });
 }
 
 export function useChannels(params?: { start?: number; limit?: number }) {
   const { data: session } = useInitSession();
+  const queryClient = useQueryClient();
 
   return useQuery({
     queryKey: ['channels', params],
-    queryFn: () => apiClient.getChannels(params),
+    queryFn: async () => {
+      const newChannels = await apiClient.getChannels(params);
+      // Get existing channels from cache
+      const existingChannels = queryClient.getQueryData<any[]>(['channels', params]) || [];
+      // Prepend new channels to existing ones (newest first)
+      return [...newChannels, ...existingChannels];
+    },
     refetchInterval: POLLING_INTERVAL,
     enabled: !!session,
+    initialData: [],
   });
 }
 

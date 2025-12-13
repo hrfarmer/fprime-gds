@@ -127,7 +127,7 @@ export function CommandingPage() {
                       <TableCell className="font-medium">{cmd.name}</TableCell>
                       <TableCell className="text-sm">
                         {cmd.args && cmd.args.length > 0
-                          ? cmd.args.map((arg) => `${arg.name}=${arg.value}`).join(', ')
+                          ? cmd.args.map((arg: any) => `${arg.name}=${arg.value}`).join(', ')
                           : 'None'}
                       </TableCell>
                     </TableRow>
