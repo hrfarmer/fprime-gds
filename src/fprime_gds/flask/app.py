@@ -200,39 +200,46 @@ def handle_unexpected_error(error):
     return flask.jsonify(response), status_code
 
 
-@app.route("/js/config.js")
-def config_serve():
-    """
-    Serve the config.js file
-
-    :param path: path to the file (in terms of web browser)
-    """
-    return flask.send_file(app.config["JS_CONFIGURATION_FILE"])
-
 @app.route("/js/<path:path>")
-def files_serve(path):
+def js_files(path):
     """
-    A function used to serve the JS files needed for the GUI layers.
-
-    :param path: path to the file (in terms of web browser)
+    Serve JavaScript files from the static directory
     """
     return flask.send_from_directory("static/js", path)
 
 
-@app.route("/")
-def index():
+@app.route("/css/<path:path>")
+def css_files(path):
     """
-    A function used to serve the JS files needed for the GUI layers.
+    Serve CSS files from the static directory
     """
+    return flask.send_from_directory("static/css", path)
+
+
+@app.route("/assets/<path:path>")
+def assets_files(path):
+    """
+    Serve asset files from the static directory
+    """
+    return flask.send_from_directory("static/assets", path)
+
+
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def catch_all(path):
+    """
+    Serve the React app for all non-API routes
+    This allows React Router to handle client-side routing
+    """
+    # If the path is a file (has an extension), try to serve it directly
+    if path and "." in path.split("/")[-1]:
+        try:
+            return flask.send_from_directory("static", path)
+        except:
+            pass
+
+    # Otherwise, serve the React index.html
     return flask.send_from_directory("static", "index.html")
-
-
-@app.route("/logs")
-def log():
-    """
-    A function used to serve the JS files needed for the GUI layers.
-    """
-    return flask.send_from_directory("static", "logs.html")
 
 
 @app.route("/session")

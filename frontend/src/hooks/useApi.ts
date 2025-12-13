@@ -1,0 +1,129 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../api/client';
+
+// Polling interval for real-time updates (in milliseconds)
+const POLLING_INTERVAL = 1000;
+
+export function useCommandDictionary() {
+  return useQuery({
+    queryKey: ['commandDictionary'],
+    queryFn: () => apiClient.getCommandDictionary(),
+    staleTime: Infinity, // Dictionary doesn't change
+  });
+}
+
+export function useEventDictionary() {
+  return useQuery({
+    queryKey: ['eventDictionary'],
+    queryFn: () => apiClient.getEventDictionary(),
+    staleTime: Infinity,
+  });
+}
+
+export function useChannelDictionary() {
+  return useQuery({
+    queryKey: ['channelDictionary'],
+    queryFn: () => apiClient.getChannelDictionary(),
+    staleTime: Infinity,
+  });
+}
+
+export function useCommands(params?: { start?: number; limit?: number }) {
+  return useQuery({
+    queryKey: ['commands', params],
+    queryFn: () => apiClient.getCommands(params),
+    refetchInterval: POLLING_INTERVAL,
+  });
+}
+
+export function useSendCommand() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ command, args }: { command: string; args: Record<string, any> }) =>
+      apiClient.sendCommand(command, args),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['commands'] });
+    },
+  });
+}
+
+export function useEvents(params?: { start?: number; limit?: number }) {
+  return useQuery({
+    queryKey: ['events', params],
+    queryFn: () => apiClient.getEvents(params),
+    refetchInterval: POLLING_INTERVAL,
+  });
+}
+
+export function useChannels(params?: { start?: number; limit?: number }) {
+  return useQuery({
+    queryKey: ['channels', params],
+    queryFn: () => apiClient.getChannels(params),
+    refetchInterval: POLLING_INTERVAL,
+  });
+}
+
+export function useStats() {
+  return useQuery({
+    queryKey: ['stats'],
+    queryFn: () => apiClient.getStats(),
+    refetchInterval: POLLING_INTERVAL,
+  });
+}
+
+export function useUploadDestination() {
+  return useQuery({
+    queryKey: ['uploadDestination'],
+    queryFn: () => apiClient.getUploadDestination(),
+  });
+}
+
+export function useUploadFiles() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ files, destination }: { files: File[]; destination: string }) =>
+      apiClient.uploadFiles(files, destination),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['fileDownloads'] });
+    },
+  });
+}
+
+export function useFileDownloads(source?: string) {
+  return useQuery({
+    queryKey: ['fileDownloads', source],
+    queryFn: () => apiClient.getFileDownloads(source),
+    refetchInterval: POLLING_INTERVAL,
+  });
+}
+
+export function useLogList() {
+  return useQuery({
+    queryKey: ['logList'],
+    queryFn: () => apiClient.getLogList(),
+  });
+}
+
+export function useLogFile(name: string | null) {
+  return useQuery({
+    queryKey: ['logFile', name],
+    queryFn: () => apiClient.getLogFile(name!),
+    enabled: !!name,
+  });
+}
+
+export function useSession() {
+  return useQuery({
+    queryKey: ['session'],
+    queryFn: () => apiClient.getSession(),
+    staleTime: Infinity,
+  });
+}
+
+export function useCompileSequence() {
+  return useMutation({
+    mutationFn: (data: any) => apiClient.compileSequence(data),
+  });
+}
