@@ -11,6 +11,28 @@ import {listExistsAndItemNameNotInList, timeToString} from "./utils.js";
 import {_datastore,_dictionaries} from "../datastore.js";
 
 let OPREG = /Opcode (0x[0-9a-fA-F]+)/;
+let firstEventReceived = false;
+
+/**
+ * Confetti consumer: triggers confetti animation when the first event is received
+ */
+let confettiConsumer = {
+    send: function(new_items) {
+        if (!firstEventReceived && new_items.length > 0) {
+            firstEventReceived = true;
+            if (typeof window.confetti === 'function') {
+                window.confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+    }
+};
+
+// Register the confetti consumer to listen for events
+_datastore.registerConsumer("events", confettiConsumer);
 
 /**
  * events-list:
@@ -60,23 +82,7 @@ Vue.component("event-list", {
             // NOTE: Events/command lists shared across all component instances
             "events": _datastore.events,
             "commands": _datastore.commands,
-            "firstEventReceived": false
         };
-    },
-    watch: {
-        events: function(newEvents) {
-            // Trigger confetti when the first event is received
-            if (!this.firstEventReceived && newEvents.length > 0) {
-                this.firstEventReceived = true;
-                if (typeof window.confetti === 'function') {
-                    window.confetti({
-                        particleCount: 100,
-                        spread: 70,
-                        origin: { y: 0.6 }
-                    });
-                }
-            }
-        }
     },
     template: "#event-list-template",
     methods: {
