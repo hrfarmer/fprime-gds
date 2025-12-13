@@ -24,10 +24,17 @@ let confettiConsumer = {
             console.log("[Confetti] Triggering confetti! window.confetti exists:", typeof window.confetti);
             if (typeof window.confetti === 'function') {
                 console.log("[Confetti] Calling confetti function...");
+                // Fire confetti from left side
                 window.confetti({
-                    particleCount: 100,
+                    particleCount: 50,
                     spread: 70,
-                    origin: { y: 0.6 }
+                    origin: { x: 0.2, y: 0 }
+                });
+                // Fire confetti from right side
+                window.confetti({
+                    particleCount: 50,
+                    spread: 70,
+                    origin: { x: 0.8, y: 0 }
                 });
                 console.log("[Confetti] Confetti function called!");
             } else {
