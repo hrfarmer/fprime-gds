@@ -94,7 +94,15 @@ def minimal_event(obj):
     Returns:
         JSON compatible python anonymous type (dictionary)
     """
-    return {"time": obj.time, "id": obj.id, "display_text": obj.display_text}
+    return {
+        "time": obj.time.to_readable(),
+        "raw_time": str(obj.time),
+        "name": obj.template.get_full_name(),
+        "id": obj.id,
+        "severity": str(obj.template.get_severity()),
+        "args": obj.args,
+        "display_text": obj.display_text,
+    }
 
 
 def minimal_channel(obj):
@@ -110,9 +118,10 @@ def minimal_channel(obj):
         JSON compatible python anonymous type (dictionary)
     """
     return {
-        "time": obj.time,
+        "time": obj.time.to_readable(),
+        "raw_time": str(obj.time),
+        "name": obj.template.get_full_name(),
         "id": obj.id,
-        "val": obj.val_obj.val,
         "display_text": obj.display_text,
     }
 
@@ -129,7 +138,13 @@ def minimal_command(obj):
     Returns:
         JSON compatible python anonymous type (dictionary)
     """
-    return {"time": obj.time, "id": obj.id, "args": obj.get_arg_vals()}
+    return {
+        "time": obj.time.to_readable(),
+        "raw_time": str(obj.time),
+        "name": obj.template.get_full_name(),
+        "id": obj.id,
+        "args": obj.get_arg_vals(),
+    }
 
 
 def time_type(obj):
