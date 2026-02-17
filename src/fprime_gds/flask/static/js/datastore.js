@@ -13,6 +13,7 @@ import {_settings} from "./settings.js";
 import {_loader} from "./loader.js";
 import {_performance} from "./performance.js";
 import {timeToDate} from "./vue-support/utils.js";
+import {socket} from "./socketio.js";
 
 /**
  * HistoryHelper: base class used to help process incoming histories into the supplied stores. Processing results from
@@ -188,6 +189,15 @@ export let _dictionaries = {};
  * automating the polling of the data.
  */
 class DataStore {
+    /**
+     * Mapping from Socket.IO event names to the polling endpoint keys they replace. Endpoints listed here will receive
+     * data through Socket.IO instead of HTTP polling.
+     */
+    static SOCKET_EVENTS = {
+        "event": "events",
+        "channel": "channels",
+    };
+
     constructor() {
         this.flags = {loaded: false, uploading: false, active_channels: false, active_events: false};
 
@@ -274,9 +284,50 @@ class DataStore {
         // Setup initial commands data (clearing arguments and setting initial values)
         Object.values(_datastore.commands).forEach((command) => command.args.forEach(this.setupCommandArgument.bind(this)));
         this.flags.loaded = true;
+        // Set up Socket.IO listeners for real-time endpoints (events, channels) and HTTP polling for the rest
+        this.setupSocketListeners();
+        let socketEndpoints = new Set(Object.values(DataStore.SOCKET_EVENTS));
         this.polling_info.forEach((item) => {
-            this.reregisterPoller(item.endpoint);
+            if (!socketEndpoints.has(item.endpoint)) {
+                this.reregisterPoller(item.endpoint);
+            }
         });
+    }
+
+    /**
+     * Set up Socket.IO listeners for real-time data endpoints. Each Socket.IO event is mapped to its corresponding
+     * polling endpoint handler (e.g. "event" -> events ListHistory, "channel" -> channels MappedHistory).
+     *
+     * Incoming items are micro-batched using requestAnimationFrame so that rapid-fire socket messages are coalesced
+     * into a single handler.update() call per animation frame, reducing Vue reactivity overhead.
+     */
+    setupSocketListeners() {
+        let handlersByEndpoint = {};
+        this.polling_info.forEach((item) => {
+            handlersByEndpoint[item.endpoint] = item.handler;
+        });
+
+        for (let [socketEvent, endpoint] of Object.entries(DataStore.SOCKET_EVENTS)) {
+            let handler = handlersByEndpoint[endpoint];
+            if (!(handler instanceof HistoryHelper)) {
+                continue;
+            }
+            // Micro-batch: accumulate items and flush once per animation frame
+            let batch = [];
+            let frameScheduled = false;
+            socket.on(socketEvent, (item) => {
+                batch.push(item);
+                if (!frameScheduled) {
+                    frameScheduled = true;
+                    requestAnimationFrame(() => {
+                        let items = batch;
+                        batch = [];
+                        frameScheduled = false;
+                        handler.update(items);
+                    });
+                }
+            });
+        }
     }
 
     /**
@@ -349,9 +400,16 @@ class DataStore {
     /**
      * (Re)registers the given endpoints polling. This is done after setup and any time that the polling interval
      * changes. This builds the mechanics to process the data returned from all these polls.
+     *
+     * Endpoints driven by Socket.IO (events, channels) are skipped as they no longer use HTTP polling.
      * @param endpoint: name of the endpoint to start polling
      */
     reregisterPoller(endpoint) {
+        // Skip endpoints that are now driven by Socket.IO
+        let socketEndpoints = new Set(Object.values(DataStore.SOCKET_EVENTS));
+        if (socketEndpoints.has(endpoint)) {
+            return;
+        }
         let handler = ((this.polling_info.filter((item) => item.endpoint === endpoint)[0]) || {}).handler;
         if (handler && _settings.polling_intervals[endpoint] > -1) {
             let bound = (handler instanceof HistoryHelper) ? handler.update.bind(handler) : handler.bind(this);

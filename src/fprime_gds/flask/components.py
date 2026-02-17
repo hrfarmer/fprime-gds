@@ -4,8 +4,12 @@ flask/components.py:
 This sets up the primary data components that allow Flask to connect into the system. This is where the standard
 pipeline and other components are created to interact with Flask.
 """
+
 import os
 
+from fprime_gds.common.data_types.ch_data import ChData
+from fprime_gds.common.data_types.event_data import EventData
+from fprime_gds.flask.json import minimal_event, minimal_channel, time_type
 from fprime_gds.common.history.ram import SelfCleaningRamHistory
 from fprime_gds.common.pipeline.standard import StandardPipeline
 from fprime_gds.executables.cli import StandardPipelineParser
@@ -33,6 +37,11 @@ class FlaskEndpointRamHistory(SelfCleaningRamHistory):
         self.count = 0
         self.count_offsets = {}
         self.count_values = {}
+        self.socketio = None
+
+    def set_socketio(self, socketio):
+        """Set the socketio object to self.socketio.emit events"""
+        self.socketio = socketio
 
     def data_callback(self, data, sender=None):
         """Counts this object before adding to history
@@ -44,6 +53,19 @@ class FlaskEndpointRamHistory(SelfCleaningRamHistory):
         """
         with self.lock:
             self.count += 1
+            try:
+                if self.socketio is not None:
+                    if isinstance(data, EventData):
+                        event = minimal_event(data)
+                        event["time"] = time_type(event["time"])
+                        self.socketio.emit("event", event)
+                    elif isinstance(data, ChData):
+                        channel = minimal_channel(data)
+                        channel["time"] = time_type(channel["time"])
+                        self.socketio.emit("channel", channel)
+            except Exception as e:
+                # Prevent socketio errors from stopping data flow
+                print(e)
             super().data_callback(data, sender)
 
     def retrieve(self, start=None, limit=None):
@@ -58,7 +80,6 @@ class FlaskEndpointRamHistory(SelfCleaningRamHistory):
             limit: limit (count) for maximum results returned
         """
         with self.lock:
-
             if start is not None:
                 if start not in self.retrieved_cursors:
                     self.count_offsets[start] = self.count
